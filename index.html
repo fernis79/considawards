@@ -771,7 +771,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     </button>
     <button type="button" class="gametile" id="open-quiz">
       <span class="gt-title">Bordsquiz</span>
-      <span class="gt-text">Tio frågor om Consids år. Hur bra koll har ert bord på nyheterna? Svara tillsammans.</span>
+      <span class="gt-text">Femton frågor om Consids år och om året som gått. Hur bra koll har ert bord? Svara tillsammans.</span>
       <span class="gt-go">Starta quizet →</span>
     </button>
     <div class="songtile" id="songtile">
@@ -2115,25 +2115,30 @@ body.editing .chip.overfull .n { background: #f0a08c; }
 
     /* Table quiz */
     const QUIZ = [
-      ['Hur många gånger har Consid nu utsetts till Karriärföretag?', ['5 gånger', '10 gånger', '13 gånger', '6 gånger'], 2, 'Karriärföretag 2027 blev den trettonde gången gillt för Consid.'],
-      ['Consid utsågs till Top Company 2027. För vilket år i rad?', ['Tredje', 'Femte', 'Sjätte', 'Trettonde'], 1, 'Top Company 2027 är femte året i rad.'],
-      ['Consid utsågs till Sveriges bästa arbetsgivare i november. För vilket år i rad?', ['Sjätte', 'Fjärde', 'Femte', 'Sjunde'], 0, 'Sjätte året i rad som Sveriges bästa arbetsgivare!'],
-      ['Hur många priser tog Consid hem i Publishingpriset 2026?', ['Ett', 'Tre', 'Fem', 'Sju'], 2, 'Fem priser, med Grand Prix i spetsen. Ett riktigt storslam.'],
-      ['Vilket projekt vann Grand Prix i Publishingpriset 2026?', ['En film för Halmstads kommun', 'Vellinge Icons för Vellinge kommun', 'Digitala Influencer-podden', 'E-hälsomyndighetens intranät'], 1, 'Vellinge Icons, av Consid Communication för Vellinge kommun.'],
-      ['Digitala Influencer-podden tog silver i Publishingpriset. Vem är programledare?', ['En AI-genererad röst', 'Consids receptionsrobot', 'Peter Hellgren, vd och grundare', 'Podden har ingen programledare'], 2, 'Det är Consids vd och grundare Peter Hellgren som leder podden.'],
-      ['Hur mycket växte Consids omsättning under tredje kvartalet 2026?', ['2,1 %', '7,2 %', '12,5 %', '25 %'], 1, 'Omsättningen växte med 7,2 %, och rörelseresultatet mer än fördubblades.'],
-      ['Från vilken myndighet vann Consid en tung IT-upphandling i november?', ['Skatteverket', 'Trafikverket', 'Försäkringskassan', 'Kammarkollegiet'], 3, 'Kammarkollegiet. En stor affär för Consid.'],
-      ['Consid växlar upp den digitala arbetsplatsen för vilken myndighet?', ['E-hälsomyndigheten', 'Läkemedelsverket', 'Socialstyrelsen', 'Folkhälsomyndigheten'], 0, 'E-hälsomyndigheten får en uppväxlad digital arbetsplats.'],
-      ['Vad hände på Consid under höstlovet?', ['Kontoren stängde för renovering', 'Barnen fick upptäcka teknikens värld', 'Alla konsulter hade hackathon', 'Consid bytte logotyp'], 1, 'Consid öppnade dörrarna för nästa generation, och barnen fick upptäcka teknikens värld.']
+      ["Den 10 juni hade vi sommarfest. Var var vi?", ["Hasselbacken", "Sjö och Land", "Villa Pauli", "Södra Teatern"], 1, "Sommarfesten 10 juni hölls på Sjö och Land."],
+      ["Vilket land vann Eurovision i Wien i maj?", ["Bulgarien", "Finland", "Israel", "Italien"], 0, "Dara vann med ”Bangaranga”, Bulgariens första Eurovision-seger någonsin."],
+      ["Hur många kvadratmeter är vårt kontor på Kungsgatan 2?", ["750 kvm", "1 450 kvm", "1 075 kvm", "2 100 kvm"], 2, "1 075 kvadratmeter Consid-kärlek på Kungsgatan 2."],
+      ["I april flög Artemis II runt månen, första gången sedan 1972 som människor reste dit. Vilket land hade en astronaut ombord, utöver USA?", ["Japan", "Kanada", "Tyskland", "Frankrike"], 1, "Kanadensaren Jeremy Hansen var med på den tio dagar långa resan runt månen."],
+      ["Henrik Sandell och Peter Hellgren tog silver som Founder of the Year i september. Vem tog guldet?", ["Christian von Koenigsegg", "Daniel Ek", "Sebastian Siemiatkowski", "Niklas Zennström"], 0, "Christian von Koenigsegg tog guldet på Founders Alliances 25-årsgala."],
+      ["Sverige gjorde sitt bästa vinter-OS någonsin i Milano Cortina. Hur många guld blev det?", ["5", "6", "8", "10"], 2, "Åtta guld, sex silver och fyra brons, alltså 18 medaljer totalt."],
+      ["I våras öppnade Consid ett nytt kontor i Polen. I vilken stad?", ["Kraków", "Wrocław", "Poznań", "Gdańsk"], 3, "Gdańsk blev Consids andra polska kontor, efter Warszawa."],
+      ["Vem blev Årets kock 2026, svensk mästare i professionell matlagning?", ["Jonas Lagerström", "Ida Bauhn", "Henric Herbertsson", "Evelina Änggren"], 3, "Evelina Änggren, 25 år och yngst i finalen, tog titeln."],
+      ["Under första kvartalet 2026 satte Consid nytt omsättningsrekord, räknat på de senaste tolv månaderna. Vilken gräns passerade vi?", ["2 miljarder", "2,5 miljarder", "3 miljarder", "4 miljarder"], 2, "Tre miljarder kronor på rullande tolv månader. Ett nytt rekord!"],
+      ["I januari kom en ny upplaga av Svenska Akademiens ordlista, SAOL. Ungefär hur många ord finns i den?", ["57 000", "127 600", "250 000", "500 000"], 1, "SAOL 15 har omkring 127 600 uppslagsord, varav 2 800 är nya."],
+      ["Sverige gick vidare från gruppspelet i fotbolls-VM men åkte ut i första utslagsmatchen. Mot vilket land?", ["Nederländerna", "Frankrike", "Tyskland", "Paraguay"], 1, "Frankrike vann sextondelsfinalen med 3–0."],
+      ["Consid har precis utsetts till Sveriges bästa arbetsgivare igen. För vilket år i rad?", ["Fjärde", "Femte", "Sjätte", "Sjunde"], 2, "Sjätte året i rad i Universums Sveriges Bästa Arbetsgivare!"],
+      ["Vilken film vann Guldbaggen för bästa film i januari?", ["7 steg", "Kevlarsjäl", "Eagles of the Republic", "Leva lite"], 2, "Tarik Salehs ”Eagles of the Republic” tog sex Guldbaggar."],
+      ["Hur många affärsområden har Consid?", ["7", "9", "11", "12"], 1, "Nio affärsområden, från affärssystem till system- och mjukvaruutveckling."],
+      ["Vem fick Nobelpriset i litteratur 2026?", ["Margaret Atwood", "Anne Carson", "Haruki Murakami", "Salman Rushdie"], 1, "Kanadensiska poeten Anne Carson fick priset."]
     ];
-    let quiz = store.get('quiz-v2');
-    function quizFresh() { quiz = { i: 0, answers: [], table: null, done: false }; store.set('quiz-v2', quiz); }
+    let quiz = store.get('quiz-v3');
+    function quizFresh() { quiz = { i: 0, answers: [], table: null, done: false }; store.set('quiz-v3', quiz); }
     if (!quiz || !Array.isArray(quiz.answers)) quizFresh();
     const body = $('quiz-body');
     function renderQuiz() {
       body.innerHTML = '';
       if (quiz.i === 0 && !quiz.answers.length && !quiz.started) {
-        const p = el('p', 'gamehint', 'Tio frågor om Consids nyheter under året. Samla bordet runt en telefon. Svaret visas direkt, och när ni är klara visar ni poängen för konferenciern.');
+        const p = el('p', 'gamehint', 'Femton frågor om Consid och om året som gått. Samla bordet runt en telefon. Svaret visas direkt, och när ni är klara visar ni poängen för konferenciern.');
         const row = el('label', 'qtable'); row.append(el('span', null, 'Vårt bord:'));
         const sel = el('select', 'field'); sel.id = 'quiz-table';
         sel.appendChild(Object.assign(el('option', null, 'Välj bord'), { value: '' }));
@@ -2143,7 +2148,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
         const me = (myName && findGuest(myName)) || (selectedName && findGuest(selectedName));
         row.appendChild(sel);
         const go = el('button', 'ibtn', 'Starta quizet'); go.type = 'button';
-        go.addEventListener('click', () => { quiz.table = sel.value ? +sel.value : null; quiz.started = true; store.set('quiz-v2', quiz); renderQuiz(); });
+        go.addEventListener('click', () => { quiz.table = sel.value ? +sel.value : null; quiz.started = true; store.set('quiz-v3', quiz); renderQuiz(); });
         const acts = el('div', 'qactions'); acts.appendChild(go);
         if (me) {
           // Checked in at the door, so we already know the table.
@@ -2160,9 +2165,9 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       }
       if (quiz.done) {
         const score = quiz.answers.filter((a, k) => a === QUIZ[k][2]).length;
-        const verdict = score >= 9 ? 'Kvällens kunskapsbord!' : score >= 7 ? 'Riktigt starkt!' : score >= 5 ? 'Godkänt, skål på det!' : 'Det viktigaste är att ha kul!';
+        const verdict = score >= 13 ? 'Kvällens kunskapsbord!' : score >= 10 ? 'Riktigt starkt!' : score >= 7 ? 'Godkänt, skål på det!' : 'Det viktigaste är att ha kul!';
         const box = el('div', 'qscore');
-        box.append(el('p', null, quiz.table ? 'Bord ' + quiz.table : 'Ert resultat'), el('b', null, score + '/10'), el('span', 'verdict', verdict), el('p', null, 'Visa skärmen för konferenciern.'));
+        box.append(el('p', null, quiz.table ? 'Bord ' + quiz.table : 'Ert resultat'), el('b', null, score + '/' + QUIZ.length), el('span', 'verdict', verdict), el('p', null, 'Visa skärmen för konferenciern.'));
         const again = el('button', 'btn', 'Spela igen'); again.type = 'button';
         let sure = false;
         again.addEventListener('click', () => { if (!sure) { sure = true; again.textContent = 'Säker? Poängen nollställs'; setTimeout(() => { sure = false; again.textContent = 'Spela igen'; }, 3000); return; } quizFresh(); renderQuiz(); });
@@ -2177,14 +2182,14 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       opts.forEach((o, k) => {
         const b = el('button', 'qopt', o); b.type = 'button';
         if (answered != null) { b.disabled = true; if (k === right) b.classList.add('right'); else if (k === answered) b.classList.add('wrong'); }
-        b.addEventListener('click', () => { quiz.answers[quiz.i] = k; store.set('quiz-v2', quiz); renderQuiz(); });
+        b.addEventListener('click', () => { quiz.answers[quiz.i] = k; store.set('quiz-v3', quiz); renderQuiz(); });
         grid.appendChild(b);
       });
-      body.append(prog, el('p', 'qnum', 'Fråga ' + (quiz.i + 1) + ' av 10' + (quiz.table ? ' · Bord ' + quiz.table : '')), el('p', 'qtext', q), grid);
+      body.append(prog, el('p', 'qnum', 'Fråga ' + (quiz.i + 1) + ' av ' + QUIZ.length + (quiz.table ? ' · Bord ' + quiz.table : '')), el('p', 'qtext', q), grid);
       if (answered != null) {
         body.appendChild(el('p', 'qfact', (answered === right ? 'Rätt! ' : 'Inte riktigt. ') + fact));
         const next = el('button', 'ibtn', quiz.i === QUIZ.length - 1 ? 'Se resultatet' : 'Nästa fråga'); next.type = 'button';
-        next.addEventListener('click', () => { if (quiz.i === QUIZ.length - 1) quiz.done = true; else quiz.i++; store.set('quiz-v2', quiz); renderQuiz(); });
+        next.addEventListener('click', () => { if (quiz.i === QUIZ.length - 1) quiz.done = true; else quiz.i++; store.set('quiz-v3', quiz); renderQuiz(); });
         const acts = el('div', 'qactions'); acts.appendChild(next); body.appendChild(acts);
         next.focus({ preventScroll: true });
       }
