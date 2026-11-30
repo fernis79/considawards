@@ -2625,9 +2625,9 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       renderSnowCount(true);
       const text = h.milestones[h.hits] || h.lines[h.line++ % h.lines.length];
       if (i === 0) sayHitA(text); else sayHitR(text);
-      if (h.hits === 100) setTimeout(counterAttack, 1100);
+      if (h.hits % 100 === 0) setTimeout(counterAttack, 1100);
     }
-    /* At 100 hits the hosts have had enough: both throw back and the screen goes white for two seconds. */
+    /* At every hundred hits the hosts have had enough: both throw back and the screen goes white for two seconds. */
     let attacking = false;
     function counterAttack() {
       if (attacking) return; attacking = true;
