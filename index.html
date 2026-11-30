@@ -2522,60 +2522,107 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       w.classList.toggle('party', winClicks === 3);
     });
 
-    /* Easter egg: snowball at the host on the right */
-    const SNOW_LINES = ['Haha! Träff!', 'Hallå där!', 'Nu blir det krig!', 'Brrr, det var kallt!', 'Snyggt kastat!',
-      'Aj! Rakt i frisyren!', 'Det här står inte i agendan…', 'Jag har kostym på mig!', 'Var det du, Andreas?',
-      'Snö i kragen, tack för det.', 'Okej, okej, jag förtjänade den.', 'I Göteborg kastar vi med regn istället.',
-      'Sikta på Andreas nästa gång!', 'Den där kändes ända in i själen.', 'Är det så här man behandlar en värd?'];
-    /* Personal snowball tally, kept on this device only. Some counts get a special line. */
-    const SNOW_MILESTONES = {
-      1: 'Ha! Den första är alltid gratis.',
-      5: 'Fem stycken? Jag börjar ana ett mönster.',
-      10: 'Tio stycken! Nu räcker det!',
-      15: 'Femton… jag skriver upp ditt namn.',
-      20: 'Tjugo! Har du ingen fest att gå på?',
-      25: 'Tjugofem. Jag ringer HR.',
-      30: 'Trettio! Jag fakturerar dig för kemtvätten.',
-      40: 'Fyrtio. Min frisör kommer att gråta.',
-      50: 'Femtio?! Du har för mycket tid över, va?',
-      75: 'Sjuttiofem. Jag har slutat känna mina öron.',
-      81: 'Åttioen, precis som husnumret. Respekt.',
-      100: 'HUNDRA! Jag ger upp. Vit flagga! 🏳️',
-      150: 'Hundrafemtio. Ska vi inte gå in och dansa istället?',
-      200: 'Tvåhundra. Jag har byggt en snögubbe av mig själv.',
-      250: 'Tvåhundrafemtio! Det här blir ett tal på galan.',
-      300: 'Trehundra. Du nomineras härmed till Årets kastare.',
-      500: 'FEMHUNDRA! Visa det här för mig på fredag så bjuder jag på… ingenting.',
-      1000: 'Tusen. Du är officiellt legend. Ta en skärmdump!'
-    };
-    let snowHits = 0;
-    try { snowHits = Math.max(0, parseInt(localStorage.getItem('ca26-snow'), 10) || 0); } catch (e) { snowHits = 0; }
+    /* Easter egg: snowballs. Left half of the entrance hits Andreas, right half hits Anton. */
+    const SNOW = [
+      { name: 'Andreas', key: 'ca26-snow-a', hits: 0, line: 0,
+        lines: ['Aj! Mitt i Djurgårdshalsduken!', 'Hallå, jag är kontorschef!', 'Det här tar vi på utvecklingssamtalet.',
+          'Brrr! Kallare än Tele2 en tisdag i mars.', 'Okej, den var faktiskt snygg.', 'Anton, var det du?',
+          'Jag har fått värre tacklingar på Söder.', 'Det här är inte gala-klädsel!', 'Sikta på Anton istället!',
+          'Jag skriver upp dig på diskturen.', 'Snö i håret. Nu syns det inte att det är grått.', 'Djurgårdare fryser aldrig. Typ.',
+          'Stockholmssnö smakar bättre, i alla fall.', 'Jag bokade VENUE81 för det här?', 'Nu blir det inget extra glas vin till dig.'],
+        milestones: {
+          1: 'Ha! En snöboll på chefen. Modigt.',
+          5: 'Fem stycken. Jag minns ansikten, ska du veta.',
+          10: 'Tio! Var är min säkerhetsvakt?',
+          15: 'Femton. Jag har börjat formulera ett mejl till HR.',
+          20: 'Tjugo! Nu flyttar jag dig till bordet närmast toaletterna.',
+          25: 'Tjugofem. Inte ens AIK-fansen är så här envisa.',
+          30: 'Trettio! Är det här en del av din personliga utveckling?',
+          40: 'Fyrtio. Min kostym är hyrd, bara så du vet.',
+          50: 'FEMTIO! Ditt bord får dela på en efterrätt.',
+          75: 'Sjuttiofem. Jag har slutat känna mina öron.',
+          81: 'Åttioen, precis som husnumret. Det får jag respektera.',
+          100: 'HUNDRA! Okej, du vinner. Järnkaminerna hade varit stolta. 🏳️',
+          150: 'Hundrafemtio. Ska vi inte gå in och mingla istället?',
+          200: 'Tvåhundra. Jag har officiellt blivit en snögubbe.',
+          250: 'Tvåhundrafemtio! Det här tar jag upp i mitt tal.',
+          300: 'Trehundra. Du nomineras härmed till Årets kastare.',
+          500: 'FEMHUNDRA! Kom och visa mig det här på fredag.',
+          1000: 'Tusen. Du är officiellt legend. Ta en skärmdump!'
+        } },
+      { name: 'Anton', key: 'ca26-snow', hits: 0, line: 0,
+        lines: ['Haha! Träff!', 'Hallå där!', 'Nu blir det krig!', 'Brrr, det var kallt!', 'Snyggt kastat!',
+          'Aj! Rakt i frisyren!', 'Det här står inte i agendan…', 'Jag har kostym på mig!', 'Var det du, Andreas?',
+          'Snö i kragen, tack för det.', 'Okej, okej, jag förtjänade den.', 'I Göteborg kastar vi med regn istället.',
+          'Sikta på Andreas nästa gång!', 'Den där kändes ända in i själen.', 'Är det så här man behandlar en värd?'],
+        milestones: {
+          1: 'Ha! Den första är alltid gratis.',
+          5: 'Fem stycken? Jag börjar ana ett mönster.',
+          10: 'Tio stycken! Nu räcker det!',
+          15: 'Femton… jag skriver upp ditt namn.',
+          20: 'Tjugo! Har du ingen fest att gå på?',
+          25: 'Tjugofem. Jag ringer HR.',
+          30: 'Trettio! Jag fakturerar dig för kemtvätten.',
+          40: 'Fyrtio. Min frisör kommer att gråta.',
+          50: 'Femtio?! Du har för mycket tid över, va?',
+          75: 'Sjuttiofem. Jag har slutat känna mina öron.',
+          81: 'Åttioen, precis som husnumret. Respekt.',
+          100: 'HUNDRA! Jag ger upp. Vit flagga! 🏳️',
+          150: 'Hundrafemtio. Ska vi inte gå in och dansa istället?',
+          200: 'Tvåhundra. Jag har byggt en snögubbe av mig själv.',
+          250: 'Tvåhundrafemtio! Det här blir ett tal på galan.',
+          300: 'Trehundra. Du nomineras härmed till Årets kastare.',
+          500: 'FEMHUNDRA! Visa det här för mig på fredag så bjuder jag på… ingenting.',
+          1000: 'Tusen. Du är officiellt legend. Ta en skärmdump!'
+        } }
+    ];
+    SNOW.forEach(h => { try { h.hits = Math.max(0, parseInt(localStorage.getItem(h.key), 10) || 0); } catch (e) { h.hits = 0; } });
+    const fmt = n => n.toLocaleString('sv-SE');
     function renderSnowCount(bump) {
-      const c = $('snowcount'); if (!snowHits) { c.hidden = true; return; }
+      const c = $('snowcount');
+      if (!SNOW[0].hits && !SNOW[1].hits) { c.hidden = true; return; }
       c.hidden = false;
-      c.innerHTML = '❄️ <b>' + snowHits.toLocaleString('sv-SE') + '</b> ' + (snowHits === 1 ? 'träff' : 'träffar') + ' på Anton';
+      c.innerHTML = '❄️ Andreas <b>' + fmt(SNOW[0].hits) + '</b> · Anton <b>' + fmt(SNOW[1].hits) + '</b>';
       if (bump) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     }
     renderSnowCount(false);
-    let snowLine = 0, bubbleRTimer = null;
+    let bubbleRTimer = null, bubbleAHit = null;
     function sayR(text) {
       const b = $('bubble-r'); b.textContent = text; b.hidden = false;
       b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
       clearTimeout(bubbleRTimer); bubbleRTimer = setTimeout(() => { b.hidden = true; }, 2200 + text.length * 35);
     }
-    function hitHost() {
-      const f = figs[1]; if (!f) return;
+    /* Andreas' bubble also carries door messages. A hit line borrows it for a moment and the old text comes back.
+       On narrow screens the two bubbles overlap, so only one host talks at a time. */
+    function borrowA(ms) {
+      if (!bubbleAHit) bubbleAHit = { html: bubbleA.innerHTML, hidden: bubbleA.hidden };
+      else clearTimeout(bubbleAHit.timer);
+      bubbleAHit.timer = setTimeout(() => { bubbleA.innerHTML = bubbleAHit.html; bubbleA.hidden = bubbleAHit.hidden; bubbleAHit = null; }, ms);
+    }
+    function sayHitA(text) {
+      clearTimeout(bubbleRTimer); $('bubble-r').hidden = true;
+      borrowA(2200 + text.length * 35);
+      sayA(''); bubbleA.textContent = text;
+    }
+    function sayHitR(text) {
+      borrowA(2200 + text.length * 35);
+      bubbleA.hidden = true;
+      sayR(text);
+    }
+    function hitHost(i) {
+      const f = figs[i], h = SNOW[i]; if (!f) return;
       f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit');
       setTimeout(() => f.classList.remove('hit'), 900);
-      snowHits++;
-      try { localStorage.setItem('ca26-snow', String(snowHits)); } catch (e) { /* private mode */ }
+      h.hits++;
+      try { localStorage.setItem(h.key, String(h.hits)); } catch (e) { /* private mode */ }
       renderSnowCount(true);
-      sayR(SNOW_MILESTONES[snowHits] || SNOW_LINES[snowLine++ % SNOW_LINES.length]);
+      const text = h.milestones[h.hits] || h.lines[h.line++ % h.lines.length];
+      if (i === 0) sayHitA(text); else sayHitR(text);
     }
-    function throwSnowball(x, y) {
-      const f = figs[1]; if (!f) return;
+    function throwSnowball(x, y, i) {
+      const f = figs[i]; if (!f) return;
       const r = f.getBoundingClientRect(), tx = r.left + r.width * 0.5, ty = r.top + r.height * 0.14;
-      if (reduceMotion || !document.body.animate) { hitHost(); return; }
+      if (reduceMotion || !document.body.animate) { hitHost(i); return; }
       const ball = el('div', 'snowball'); ball.style.left = x + 'px'; ball.style.top = y + 'px'; document.body.appendChild(ball);
       const dx = tx - x, dy = ty - y, lift = Math.min(-60, -Math.abs(dx) * 0.35);
       const anim = ball.animate([
@@ -2585,18 +2632,22 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       ], { duration: 560, easing: 'ease-in' });
       anim.onfinish = () => {
         ball.remove();
-        for (let i = 0; i < 9; i++) {
+        for (let k = 0; k < 9; k++) {
           const p = el('div', 'puff'); p.style.left = tx + 'px'; p.style.top = ty + 'px'; document.body.appendChild(p);
           const a = Math.random() * 6.28, d = 14 + Math.random() * 22;
           p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px)', opacity: 0 }], { duration: 500, easing: 'ease-out' }).onfinish = () => p.remove();
         }
-        hitHost();
+        hitHost(i);
       };
     }
     $('scene-a').addEventListener('click', e => {
       if (box.classList.contains('a-open')) return;
       const t = e.target;
-      if (t === $('scene-a') || (t.closest && t.closest('#scene-a .stage > svg'))) throwSnowball(e.clientX, e.clientY);
+      if (t === $('scene-a') || (t.closest && t.closest('#scene-a .stage > svg'))) {
+        const ra = figs[0].getBoundingClientRect(), rb = figs[1].getBoundingClientRect();
+        const mid = (ra.left + ra.width / 2 + rb.left + rb.width / 2) / 2;
+        throwSnowball(e.clientX, e.clientY, e.clientX < mid ? 0 : 1);
+      }
     });
 
     /* Easter egg: click the grey-haired host for a Djurgården kit and a bit of juggling */
