@@ -332,6 +332,13 @@ body.editing .chip.overfull .n { background: #f0a08c; }
   background: rgba(20, 17, 14, 0.6); border: 1px solid var(--line); border-radius: 999px;
   pointer-events: none; transition: opacity .4s ease;
 }
+.whiteout {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 30% 40%, #fff 0 30%, transparent 31%), radial-gradient(circle at 70% 60%, #fff 0 35%, transparent 36%),
+    radial-gradient(ellipse at 50% 50%, #ffffff 0%, #f4f8fc 60%, #e3ecf5 100%);
+}
+.whiteout p { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font: 400 clamp(28px, 6vw, 56px)/1.1 var(--display, serif); color: #9fb3c8; }
+.snowball.back { z-index: 59; }
 .snowcount b { color: #fff; font-variant-numeric: tabular-nums; }
 .snowcount.bump { animation: pop .35s cubic-bezier(.3,1.5,.5,1); }
 .intro.show-b .snowcount, .intro.show-f .snowcount { opacity: 0; }
@@ -2542,7 +2549,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
           50: 'FEMTIO! Ditt bord får dela på en efterrätt.',
           75: 'Sjuttiofem. Jag har slutat känna mina öron.',
           81: 'Åttioen, precis som husnumret. Det får jag respektera.',
-          100: 'HUNDRA! Okej, du vinner. Järnkaminerna hade varit stolta. 🏳️',
+          100: 'HUNDRA?! Okej Anton, nu kör vi. MOTATTACK!',
           150: 'Hundrafemtio. Ska vi inte gå in och mingla istället?',
           200: 'Tvåhundra. Jag har officiellt blivit en snögubbe.',
           250: 'Tvåhundrafemtio! Det här tar jag upp i mitt tal.',
@@ -2567,7 +2574,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
           50: 'Femtio?! Du har för mycket tid över, va?',
           75: 'Sjuttiofem. Jag har slutat känna mina öron.',
           81: 'Åttioen, precis som husnumret. Respekt.',
-          100: 'HUNDRA! Jag ger upp. Vit flagga! 🏳️',
+          100: 'HUNDRA?! Andreas, nu räcker det. MOTATTACK!',
           150: 'Hundrafemtio. Ska vi inte gå in och dansa istället?',
           200: 'Tvåhundra. Jag har byggt en snögubbe av mig själv.',
           250: 'Tvåhundrafemtio! Det här blir ett tal på galan.',
@@ -2618,6 +2625,44 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       renderSnowCount(true);
       const text = h.milestones[h.hits] || h.lines[h.line++ % h.lines.length];
       if (i === 0) sayHitA(text); else sayHitR(text);
+      if (h.hits === 100) setTimeout(counterAttack, 1100);
+    }
+    /* At 100 hits the hosts have had enough: both throw back and the screen goes white for two seconds. */
+    let attacking = false;
+    function counterAttack() {
+      if (attacking) return; attacking = true;
+      const wo = el('div', 'whiteout'); wo.setAttribute('aria-hidden', 'true');
+      wo.appendChild(el('p', null, 'SPLASH!'));
+      const W = window.innerWidth, H = window.innerHeight;
+      const finish = () => {
+        document.body.appendChild(wo);
+        const fade = (from, to, ms) => wo.animate ? wo.animate([{ opacity: from }, { opacity: to }], { duration: ms, fill: 'forwards' }) : null;
+        if (reduceMotion || !wo.animate) { wo.style.opacity = 1; setTimeout(after, 2000); return; }
+        fade(0, 1, 120);
+        setTimeout(() => { const a = fade(1, 0, 700); a.onfinish = after; }, 120 + 2000);
+      };
+      const after = () => {
+        wo.remove(); attacking = false;
+        sayHitA('Där fick du! Tack för i år.');
+        setTimeout(() => sayHitR('Fortsätt kasta, vi har mer snö!'), 1600);
+      };
+      if (reduceMotion || !document.body.animate) { finish(); return; }
+      let landed = 0; const total = 6;
+      figs.forEach((f, i) => {
+        if (!f) return;
+        const r = f.getBoundingClientRect(), sx = r.left + r.width * (i ? 0.25 : 0.75), sy = r.top + r.height * 0.4;
+        for (let k = 0; k < total / 2; k++) {
+          const ball = el('div', 'snowball back'); ball.style.left = sx + 'px'; ball.style.top = sy + 'px'; document.body.appendChild(ball);
+          const tx = W * (0.25 + Math.random() * 0.5) - sx, ty = H * (0.3 + Math.random() * 0.4) - sy;
+          ball.animate([
+            { transform: 'translate(0,0) scale(1)' },
+            { transform: 'translate(' + tx * 0.5 + 'px,' + (ty * 0.5 - 80) + 'px) scale(6)' },
+            { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + (40 + Math.random() * 30) + ')' }
+          ], { duration: 650, delay: k * 140 + i * 70, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+            ball.remove(); if (++landed === total) finish();
+          };
+        }
+      });
     }
     function throwSnowball(x, y, i) {
       const f = figs[i]; if (!f) return;
