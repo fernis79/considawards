@@ -324,6 +324,17 @@ body.editing .chip.overfull .n { background: #f0a08c; }
   background: rgba(20, 17, 14, 0.6); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
 }
 .iskip:hover { color: var(--gold-hi); }
+.snowcount {
+  position: absolute; z-index: 2; margin: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: max(16px, env(safe-area-inset-left, 0px));
+  padding: 6px 12px; font: 600 12px var(--body); color: #eaf2fb;
+  background: rgba(20, 17, 14, 0.6); border: 1px solid var(--line); border-radius: 999px;
+  pointer-events: none; transition: opacity .4s ease;
+}
+.snowcount b { color: #fff; font-variant-numeric: tabular-nums; }
+.snowcount.bump { animation: pop .35s cubic-bezier(.3,1.5,.5,1); }
+.intro.show-b .snowcount, .intro.show-f .snowcount { opacity: 0; }
 .bulb { fill: #fff4c8; animation: twinkle 1.6s ease-in-out infinite; }
 .bulb-halo { fill: url(#ia-halo); animation: twinkle 1.6s ease-in-out infinite; }
 .bulb.alt, .bulb-halo.alt { animation-delay: -0.8s; }
@@ -835,6 +846,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <button class="iskip" id="intro-skip" type="button">Hoppa över</button>
+  <p class="snowcount" id="snowcount" hidden aria-live="polite"></p>
 
   <section class="iscene" id="scene-a">
     <div class="itext">
@@ -2511,7 +2523,40 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     });
 
     /* Easter egg: snowball at the host on the right */
-    const SNOW_LINES = ['Haha! Träff!', 'Hallå där!', 'Nu blir det krig!', 'Brrr, det var kallt!', 'Snyggt kastat!'];
+    const SNOW_LINES = ['Haha! Träff!', 'Hallå där!', 'Nu blir det krig!', 'Brrr, det var kallt!', 'Snyggt kastat!',
+      'Aj! Rakt i frisyren!', 'Det här står inte i agendan…', 'Jag har kostym på mig!', 'Var det du, Andreas?',
+      'Snö i kragen, tack för det.', 'Okej, okej, jag förtjänade den.', 'I Göteborg kastar vi med regn istället.',
+      'Sikta på Andreas nästa gång!', 'Den där kändes ända in i själen.', 'Är det så här man behandlar en värd?'];
+    /* Personal snowball tally, kept on this device only. Some counts get a special line. */
+    const SNOW_MILESTONES = {
+      1: 'Ha! Den första är alltid gratis.',
+      5: 'Fem stycken? Jag börjar ana ett mönster.',
+      10: 'Tio stycken! Nu räcker det!',
+      15: 'Femton… jag skriver upp ditt namn.',
+      20: 'Tjugo! Har du ingen fest att gå på?',
+      25: 'Tjugofem. Jag ringer HR.',
+      30: 'Trettio! Jag fakturerar dig för kemtvätten.',
+      40: 'Fyrtio. Min frisör kommer att gråta.',
+      50: 'Femtio?! Du har för mycket tid över, va?',
+      75: 'Sjuttiofem. Jag har slutat känna mina öron.',
+      81: 'Åttioen, precis som husnumret. Respekt.',
+      100: 'HUNDRA! Jag ger upp. Vit flagga! 🏳️',
+      150: 'Hundrafemtio. Ska vi inte gå in och dansa istället?',
+      200: 'Tvåhundra. Jag har byggt en snögubbe av mig själv.',
+      250: 'Tvåhundrafemtio! Det här blir ett tal på galan.',
+      300: 'Trehundra. Du nomineras härmed till Årets kastare.',
+      500: 'FEMHUNDRA! Visa det här för mig på fredag så bjuder jag på… ingenting.',
+      1000: 'Tusen. Du är officiellt legend. Ta en skärmdump!'
+    };
+    let snowHits = 0;
+    try { snowHits = Math.max(0, parseInt(localStorage.getItem('ca26-snow'), 10) || 0); } catch (e) { snowHits = 0; }
+    function renderSnowCount(bump) {
+      const c = $('snowcount'); if (!snowHits) { c.hidden = true; return; }
+      c.hidden = false;
+      c.innerHTML = '❄️ <b>' + snowHits.toLocaleString('sv-SE') + '</b> ' + (snowHits === 1 ? 'träff' : 'träffar') + ' på Anton';
+      if (bump) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+    }
+    renderSnowCount(false);
     let snowLine = 0, bubbleRTimer = null;
     function sayR(text) {
       const b = $('bubble-r'); b.textContent = text; b.hidden = false;
@@ -2522,7 +2567,10 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       const f = figs[1]; if (!f) return;
       f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit');
       setTimeout(() => f.classList.remove('hit'), 900);
-      sayR(SNOW_LINES[snowLine++ % SNOW_LINES.length]);
+      snowHits++;
+      try { localStorage.setItem('ca26-snow', String(snowHits)); } catch (e) { /* private mode */ }
+      renderSnowCount(true);
+      sayR(SNOW_MILESTONES[snowHits] || SNOW_LINES[snowLine++ % SNOW_LINES.length]);
     }
     function throwSnowball(x, y) {
       const f = figs[1]; if (!f) return;
