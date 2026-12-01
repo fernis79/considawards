@@ -339,6 +339,10 @@ body.editing .chip.overfull .n { background: #f0a08c; }
 }
 .whiteout p { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font: 400 clamp(28px, 6vw, 56px)/1.1 var(--display, serif); color: #9fb3c8; }
 .snowball.back { z-index: 59; }
+.maplegend { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.maplegend span { padding: 2px 6px; border-radius: 4px; font: 800 10px/1.4 var(--body); letter-spacing: .06em; }
+.lg-exit { background: #00a651; color: #fff; }
+.lg-wc { background: #efe7de; color: #14110e; margin-left: 6px; }
 .snowcount b { color: #fff; font-variant-numeric: tabular-nums; }
 .snowcount.bump { animation: pop .35s cubic-bezier(.3,1.5,.5,1); }
 .intro.show-b .snowcount, .intro.show-f .snowcount { opacity: 0; }
@@ -757,6 +761,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     <div>
       <p class="lbl">Alla bord</p>
       <div id="chips" class="chips"></div>
+      <p class="maplegend"><span class="lg-exit">EXIT</span> Nödutgång <span class="lg-wc">WC</span> Toalett</p>
     </div>
 
     <section id="tablebox" class="tablebox" hidden>
@@ -1594,6 +1599,60 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     floorLabel('SCEN', 0, 0.57, -11.9, 3.2);
     floorLabel('BAR & LOUNGE', -19.5, 0.02, -12.6, 7);
     floorLabel('LOUNGE', 18.7, 0.02, -2.4, 4);
+
+    /* Emergency exits and toilets, placed after VENUE81's exit plan (V81_Exits.pdf).
+       The model follows the event sketch rather than exact scale, so these are approximate positions. */
+    function signTex(kind) {
+      return textTex(384, 160, (c, W, H) => {
+        const exit = kind === 'exit';
+        c.fillStyle = exit ? '#00a651' : '#efe7de';
+        c.beginPath(); c.roundRect ? c.roundRect(6, 6, W - 12, H - 12, 18) : c.rect(6, 6, W - 12, H - 12); c.fill();
+        c.lineWidth = 6; c.strokeStyle = exit ? '#e9fff1' : '#14110e'; c.stroke();
+        c.fillStyle = exit ? '#ffffff' : '#14110e';
+        if (exit) {
+          // running figure heading for a door
+          c.save(); c.translate(70, 80); c.lineCap = 'round'; c.lineWidth = 11; c.strokeStyle = '#fff';
+          c.beginPath(); c.arc(8, -38, 11, 0, 7); c.fill();
+          c.beginPath(); c.moveTo(0, -22); c.lineTo(-8, 10); c.lineTo(14, 26); c.moveTo(-8, 10); c.lineTo(-28, 30);
+          c.moveTo(-2, -14); c.lineTo(24, -4); c.moveTo(-2, -14); c.lineTo(-26, -6); c.stroke(); c.restore();
+          c.font = '800 70px Plus Jakarta Sans, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+          c.fillText('EXIT', 128, H / 2 + 4);
+        } else {
+          c.font = '800 70px Plus Jakarta Sans, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('WC', W / 2 + 46, H / 2 + 4);
+          // simple pair of figures
+          c.save(); c.translate(86, 80);
+          [[-22, false], [22, true]].forEach(([dx, dress]) => {
+            c.beginPath(); c.arc(dx, -36, 10, 0, 7); c.fill();
+            c.beginPath();
+            if (dress) { c.moveTo(dx, -22); c.lineTo(dx + 16, 16); c.lineTo(dx - 16, 16); }
+            else c.rect(dx - 10, -22, 20, 34);
+            c.fill(); c.fillRect(dx - 8, 12, 6, 24); c.fillRect(dx + 2, 12, 6, 24);
+          });
+          c.restore();
+        }
+      });
+    }
+    const exitTex = signTex('exit'), wcTex = signTex('wc');
+    const exitGlow = new THREE.MeshBasicMaterial({ color: 0x00c65e, transparent: true, opacity: 0.28, depthWrite: false });
+    const wcGlow = new THREE.MeshBasicMaterial({ color: 0xefe7de, transparent: true, opacity: 0.16, depthWrite: false });
+    const exitDoor = M(0x0f7a43, { emissive: 0x0a5c31, roughness: 0.5 });
+    function marker(kind, x, z, door) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: kind === 'exit' ? exitTex : wcTex, depthTest: false }));
+      sp.scale.set(2.3, 0.96, 1); sp.position.set(x, 2.9, z); sp.renderOrder = 9; scene.add(sp);
+      const g = new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), kind === 'exit' ? exitGlow : wcGlow);
+      g.rotation.x = -Math.PI / 2; g.position.set(x, 0.03, z); scene.add(g);
+      // a thin pole ties the floating sign to its spot on the floor
+      box(0.04, 2.5, 0.04, kind === 'exit' ? exitDoor : metal, x, 1.25, z, false);
+      if (door) box(door[2], 1.4, door[3], exitDoor, door[0], 0.7, door[1], false);
+    }
+    // Exits: by the prep area at the street wall, at the passage to the east wing, and the main door on the east side
+    marker('exit', -11.2, 12.1, [-11.2, 13, 1.3, 0.36]);
+    marker('exit', 15.2, -5.75, [14.5, -5.75, 0.36, 1.3]);
+    marker('exit', 22.1, -2.6, [23, -2.6, 0.36, 1.3]);
+    // Toilets: behind the north-west corner of the hall, and in the east wing next to the passage
+    marker('wc', -11, -11.8);
+    marker('wc', 16.6, -8.1);
 
     TABLES.forEach(t => {
       const mk = on => textTex(160, 160, (c, W, H) => {
