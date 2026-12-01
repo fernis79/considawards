@@ -2906,7 +2906,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     if (moved > 6) return;
     if (e.pointerType !== 'mouse' && screenHit(e.clientX, e.clientY)) {
       const nowT = performance.now();
-      if (nowT - lastScreenTap < 380) { lastScreenTap = 0; toggleDisco(); } else lastScreenTap = nowT;
+      if (nowT - lastScreenTap < 380) { lastScreenTap = 0; userToggleDisco(); } else lastScreenTap = nowT;
       return;
     }
     const t = pickAt(e.clientX, e.clientY);
@@ -2928,13 +2928,68 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     ray.setFromCamera(ndc, camera);
     return ray.intersectObject(screenMesh, false).length > 0;
   }
-  function toggleDisco() {
+  /* A DJ in the strip beside the raised floor, by the bar opening. Only there while the disco runs. */
+  function buildDJ() {
+    const g = new THREE.Group();
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    const blackM = M(0x121116, { roughness: 0.45 });
+    const ledM = new THREE.MeshBasicMaterial({ color: 0xff3fa4 });
+    // booth facing the tables (+x)
+    add(boxGeo(0.9, 1.0, 2.3), blackM, 0, 0.5, 0);
+    const led = add(boxGeo(0.02, 0.12, 2.1), ledM, 0.46, 0.8, 0);
+    const djTex = textTex(512, 180, (c, W, H) => {
+      c.fillStyle = '#121116'; c.fillRect(0, 0, W, H);
+      c.font = '400 120px Gloock, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#c9a27a'; c.fillText('DJ', W / 2, H / 2 + 8);
+      c.fillRect(40, H / 2, 110, 3); c.fillRect(W - 150, H / 2, 110, 3);
+    });
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.53), new THREE.MeshBasicMaterial({ map: djTex }));
+    front.rotation.y = Math.PI / 2; front.position.set(0.461, 0.42, 0); g.add(front);
+    // two decks and a mixer
+    const deckM = M(0x2a2a30, { metalness: 0.5, roughness: 0.3 });
+    const vinyl = M(0x050505, { roughness: 0.25 });
+    const plates = [-0.65, 0.65].map(z => { add(boxGeo(0.62, 0.06, 0.62), deckM, -0.05, 1.03, z); return add(new THREE.CylinderGeometry(0.24, 0.24, 0.02, 24), vinyl, -0.05, 1.07, z); });
+    add(boxGeo(0.42, 0.08, 0.5), deckM, -0.05, 1.04, 0);
+    // speakers either side
+    [-1.6, 1.6].forEach(z => {
+      add(boxGeo(0.55, 1.5, 0.55), blackM, 0.1, 0.75, z);
+      add(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 20), M(0x333338, { roughness: 0.6 }), 0.38, 0.55, z).rotation.z = Math.PI / 2;
+      add(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 16), M(0x333338, { roughness: 0.6 }), 0.38, 1.15, z).rotation.z = Math.PI / 2;
+    });
+    // the DJ, standing behind the booth
+    const skin = M(0xe6b796, { roughness: 0.7 }), shirt = M(0x16161a, { roughness: 0.8 }), pants = M(0x1d1d24, { roughness: 0.8 });
+    const dj = new THREE.Group(); dj.position.set(-0.85, 0, 0); g.add(dj);
+    const part = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; (parent || dj).add(m); return m; };
+    part(boxGeo(0.2, 0.85, 0.16), pants, 0, 0.43, -0.12); part(boxGeo(0.2, 0.85, 0.16), pants, 0, 0.43, 0.12);
+    const body = new THREE.Group(); body.position.y = 0.85; dj.add(body);
+    part(boxGeo(0.28, 0.62, 0.5), shirt, 0, 0.31, 0, body);
+    const head = new THREE.Group(); head.position.y = 0.78; body.add(head);
+    part(new THREE.SphereGeometry(0.15, 18, 14), skin, 0, 0, 0, head);
+    part(new THREE.SphereGeometry(0.155, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0x2b1d14, { roughness: 0.9 }), -0.01, 0.03, 0, head); // hair
+    part(new THREE.TorusGeometry(0.17, 0.018, 8, 20, Math.PI), M(0x111111), 0, 0.02, 0, head).rotation.y = Math.PI / 2; // headphone band
+    [-0.165, 0.165].forEach(z => part(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 14), M(0xff3fa4, { emissive: 0x5a0f38 }), 0, 0, z, head).rotation.x = Math.PI / 2);
+    part(boxGeo(0.12, 0.05, 0.22), M(0x111111), 0.1, 0.07, 0, head); // sunglasses
+    const arms = [-1, 1].map(side => {
+      const sh = new THREE.Group(); sh.position.set(0, 0.56, side * 0.3); body.add(sh);
+      part(boxGeo(0.12, 0.5, 0.12), shirt, 0.0, -0.22, 0, sh);
+      part(new THREE.SphereGeometry(0.06, 10, 8), skin, 0, -0.5, 0, sh);
+      sh.rotation.z = 1.05; return sh;
+    });
+    g.position.set(-10.9, 0, -4.6);
+    const spot = new THREE.SpotLight(0xffffff, 1.6, 14, 0.45, 0.6, 1.2);
+    spot.position.set(-8.4, 5.5, -4.6); spot.target.position.set(-11.4, 0.8, -4.6);
+    g.add(spot); g.add(spot.target);
+    return { group: g, led, ledM, plates, body, head, arms };
+  }
+  let discoAuto = false, discoUserChoice = null;
+  function toggleDisco(auto) {
     if (disco) {
-      scene.remove(disco.group);
+      scene.remove(disco.group); if (disco.dj) scene.remove(disco.dj.group);
       disco.spots.forEach(s => { scene.remove(s); scene.remove(s.target); });
       hemi.intensity = 1.0; sun.intensity = 1.25; warmLights.forEach(l => { l.visible = true; });
       scene.background.set(0x14110e); scene.fog.color.set(0x14110e);
-      disco = null; toast('Discot är slut. Tillbaka till galan!');
+      disco = null; discoAuto = false;
+      if (!auto) toast('Discot är slut. Tillbaka till galan!');
       return;
     }
     const group = new THREE.Group();
@@ -2957,10 +3012,23 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     });
     hemi.intensity = 0.22; sun.intensity = 0.12; warmLights.forEach(l => { l.visible = false; });
     scene.background.set(0x07060a); scene.fog.color.set(0x07060a);
-    disco = { group, ball, dots, spots };
-    toast('Disco! Dubbelklicka på skärmen igen för att stänga av.');
+    const dj = buildDJ(); scene.add(dj.group);
+    disco = { group, ball, dots, spots, dj };
+    discoAuto = !!auto;
+    if (!auto) toast('Disco! Dubbelklicka på skärmen igen för att stänga av.');
+    else if (document.getElementById('intro').hidden) toast('Klockan är mycket – nu är det disco! Dubbelklicka på skärmen för att pausa.');
   }
-  renderer.domElement.addEventListener('dblclick', e => { if (screenHit(e.clientX, e.clientY)) { lastScreenTap = 0; toggleDisco(); } });
+  /* Disco is the default from 22.30 on 4 December until 01.00 the night after (Stockholm time).
+     A guest who switches it off or on by hand during that window keeps their choice. */
+  const DISCO_FROM = Date.UTC(2026, 11, 4, 21, 30), DISCO_TO = Date.UTC(2026, 11, 5, 0, 0);
+  function discoClock() {
+    const on = Date.now() >= DISCO_FROM && Date.now() < DISCO_TO;
+    if (!on) { discoUserChoice = null; if (disco && discoAuto) toggleDisco(true); return; }
+    if (discoUserChoice === null && !disco) toggleDisco(true);
+  }
+  function userToggleDisco() { toggleDisco(false); discoUserChoice = !!disco; }
+  discoClock(); setInterval(discoClock, 30000);
+  renderer.domElement.addEventListener('dblclick', e => { if (screenHit(e.clientX, e.clientY)) { lastScreenTap = 0; userToggleDisco(); } });
   renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverQueued = { x: e.clientX, y: e.clientY }; });
   renderer.domElement.addEventListener('pointerleave', () => { hoverQueued = null; tip.hidden = true; renderer.domElement.style.cursor = ''; });
 
@@ -2991,6 +3059,15 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       disco.ball.rotation.y = t * 0.8;
       disco.spots.forEach((sp, i) => sp.target.position.set(2 + Math.sin(t * 0.7 + i * 1.7) * 10, 0, Math.cos(t * 0.9 + i) * 9));
       disco.dots.forEach(d => { d.m.position.x = 2 + Math.sin(t * d.s + d.a) * d.r; d.m.position.z = Math.cos(t * d.s * 1.3 + d.a) * d.r * 0.9; });
+      const dj = disco.dj, beat = t * Math.PI * 4; // about 120 bpm
+      dj.head.position.y = 0.78 + Math.abs(Math.sin(beat / 2)) * 0.05;
+      dj.head.rotation.x = Math.sin(beat / 2) * 0.12;
+      dj.body.rotation.x = Math.sin(beat / 4) * 0.05;
+      dj.arms[0].rotation.z = 1.05 + Math.sin(beat / 2) * 0.12;
+      dj.arms[1].rotation.z = 1.05 + Math.sin(beat / 3 + 1) * 0.2;
+      dj.arms[1].rotation.x = Math.sin(t * 0.9) > 0.85 ? -1.9 : 0; // now and then a hand in the air
+      dj.plates.forEach(p => { p.rotation.y = t * 3.5; });
+      dj.ledM.color.setHSL((t * 0.15) % 1, 1, 0.55);
     }
     if (marker.visible && !reduceMotion) {
       const t = now / 1000;
