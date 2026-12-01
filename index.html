@@ -2904,6 +2904,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     if (!down) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
     if (moved > 6) return;
+    if (djHit(e.clientX, e.clientY)) { openSongRequests(); return; }
     if (e.pointerType !== 'mouse' && screenHit(e.clientX, e.clientY)) {
       const nowT = performance.now();
       if (nowT - lastScreenTap < 380) { lastScreenTap = 0; userToggleDisco(); } else lastScreenTap = nowT;
@@ -2982,6 +2983,19 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     return { group: g, led, ledM, plates, body, head, arms };
   }
   let discoAuto = false, discoUserChoice = null;
+  /* Clicking the DJ opens the song request link (the same one as under Kvällen) */
+  function djHit(cx, cy) {
+    if (!disco || !disco.dj) return false;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObject(disco.dj.group, true).some(h => h.object.isMesh);
+  }
+  function openSongRequests() {
+    const url = (STATE.songUrl || '').trim();
+    if (validUrl(url)) { window.open(url, '_blank', 'noopener'); toast('DJ:n tar gärna emot önskningar! 🎶'); }
+    else toast('Låtönskningarna öppnar snart. Titta under Kvällen.');
+  }
   function toggleDisco(auto) {
     if (disco) {
       scene.remove(disco.group); if (disco.dj) scene.remove(disco.dj.group);
@@ -3077,7 +3091,11 @@ body.editing .chip.overfull .n { background: #f0a08c; }
     }
     if (hoverQueued) {
       const t = pickAt(hoverQueued.x, hoverQueued.y);
-      if (t) {
+      if (djHit(hoverQueued.x, hoverQueued.y)) {
+        tip.innerHTML = '<b>DJ:n</b><span>klicka för att önska en låt</span>';
+        tip.style.left = (hoverQueued.x + 14) + 'px'; tip.style.top = (hoverQueued.y + 14) + 'px';
+        tip.hidden = false; renderer.domElement.style.cursor = 'pointer';
+      } else if (t) {
         tip.innerHTML = '<b>Bord ' + t.id + '</b><span>' + t.guests.length + ' gäster · klicka för att se vilka</span>';
         tip.style.left = (hoverQueued.x + 14) + 'px'; tip.style.top = (hoverQueued.y + 14) + 'px';
         tip.hidden = false; renderer.domElement.style.cursor = 'pointer';
