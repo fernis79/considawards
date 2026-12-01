@@ -1646,13 +1646,14 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       box(0.04, 2.5, 0.04, kind === 'exit' ? exitDoor : metal, x, 1.25, z, false);
       if (door) box(door[2], 1.4, door[3], exitDoor, door[0], 0.7, door[1], false);
     }
-    // Exits: by the prep area at the street wall, at the passage to the east wing, and the main door on the east side
-    marker('exit', -11.2, 12.1, [-11.2, 13, 1.3, 0.36]);
-    marker('exit', 15.2, -5.75, [14.5, -5.75, 0.36, 1.3]);
-    marker('exit', 22.1, -2.6, [23, -2.6, 0.36, 1.3]);
-    // Toilets: behind the north-west corner of the hall, and in the east wing next to the passage
-    marker('wc', -11, -11.8);
-    marker('wc', 16.6, -8.1);
+    // The exit plan is drawn upside down relative to this model, so its corners are rotated 180°.
+    // Exits: north wall by the stage's right side, west wall towards the bar, and the bar's far corner
+    marker('exit', 11.6, -12.2, [11.6, -13, 1.3, 0.36]);
+    marker('exit', -12.2, -0.4, [-13, -0.4, 0.36, 1.3]);
+    marker('exit', -24.6, -13.2, [-24.6, -14, 1.3, 0.36]);
+    // Toilets: the hall's south-east corner, and the bar's corner next to the hall
+    marker('wc', 13.4, 12.1);
+    marker('wc', -14.2, -2.7);
 
     TABLES.forEach(t => {
       const mk = on => textTex(160, 160, (c, W, H) => {
