@@ -2945,7 +2945,11 @@ body.editing .chip.overfull .n { background: #f0a08c; }
       return;
     }
     const t = pickAt(e.clientX, e.clientY);
-    if (t) { clearGuest(); selectTable(t.id, true); }
+    if (t) {
+      // A tap on a table brings the sheet back with that table's guest list in view
+      clearGuest(); setFolded(false); showTab('bord'); selectTable(t.id, true);
+      requestAnimationFrame(() => $('tablebox').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }));
+    }
   });
 
   /* Easter egg: double-click the stage screen to start the disco */
