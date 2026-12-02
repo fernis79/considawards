@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14110e">
+<title>Gästlista · Consid Awards 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --ink: #14110e; --bar: #1a1612; --line: rgba(201,162,122,0.22); --line2: rgba(201,162,122,0.35);
+  --gold: #c9a27a; --gold-hi: #efe7de; --text: #f3ede4; --muted: #a99f93; --field: rgba(255,255,255,0.06);
+  --display: 'Gloock', Georgia, serif; --body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: var(--text); font-family: var(--body); -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button, input { font: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a, .link { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Login */
+.login { min-height: 100vh; min-height: 100dvh; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px;
+  padding: calc(env(safe-area-inset-top, 0px) + 72px) 24px calc(env(safe-area-inset-bottom, 0px) + 32px); }
+.eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.login h1 { margin: 10px 0; font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; color: var(--gold-hi); }
+.lead { margin: 0; font-size: 15px; line-height: 1.5; color: #b9afa3; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form label { font-size: 13px; font-weight: 600; color: var(--gold-hi); }
+.field { height: 52px; padding: 0 16px; font-size: 16px; color: var(--text); background: var(--field); border: 1px solid var(--line2); border-radius: 12px; outline: none; width: 100%; }
+.field::placeholder { color: #8f867b; }
+.field.bad { border-color: #f0a48c; }
+.err { margin: 0; font-size: 13px; color: #f0a48c; }
+.primary { height: 52px; border: 0; border-radius: 12px; background: var(--gold); color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer; }
+.primary:disabled { opacity: .6; cursor: progress; }
+.note { margin-top: auto; display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; line-height: 1.5; color: #b9afa3; }
+.note svg { flex: none; margin-top: 1px; }
+
+/* List */
+.app { max-width: 640px; margin: 0 auto; min-height: 100vh; }
+.top { position: sticky; top: 0; z-index: 2; background: var(--bar); border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 14px; display: flex; flex-direction: column; gap: 14px; }
+.toprow { display: flex; justify-content: space-between; align-items: baseline; }
+.toprow h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 28px; color: var(--gold-hi); }
+.ghost { background: none; border: 0; padding: 8px 0; color: var(--gold); font-size: 13px; font-weight: 600; cursor: pointer; }
+.count { margin: 0; font-size: 17px; font-weight: 700; color: var(--gold-hi); }
+.count b { font-family: var(--display); font-weight: 400; font-size: 30px; color: var(--gold); }
+.bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 999px; transition: width .3s ease; }
+.search { position: relative; }
+.search svg { position: absolute; left: 14px; top: 15px; pointer-events: none; }
+.search .field { height: 48px; padding-left: 42px; font-size: 16px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--gold-hi); font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 4px 0 calc(env(safe-area-inset-bottom, 0px) + 32px); }
+.list li { border-bottom: 1px solid rgba(201,162,122,0.12); }
+.row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.row input { width: 24px; height: 24px; margin: 0; accent-color: var(--gold); flex: none; cursor: pointer; }
+.who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nm { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.when { font-size: 12px; color: var(--muted); }
+.tbl { flex: none; min-width: 66px; text-align: center; padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--gold-hi); background: rgba(201,162,122,0.16); }
+.here .row { background: rgba(201,162,122,0.06); }
+.here .nm { color: var(--muted); }
+.empty { padding: 40px 20px; text-align: center; font-size: 14px; color: var(--muted); }
+.foot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 40px); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--muted); }
+.danger { background: none; border: 1px solid rgba(240,164,140,0.45); color: #f0a48c; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<main class="login" id="login">
+  <div>
+    <p class="eyebrow">Endast för personal</p>
+    <h1>Gästlista</h1>
+    <p class="lead">Consid Awards 2026 · VENUE81<br>Fredag 4 december</p>
+  </div>
+  <form class="form" id="form" novalidate>
+    <label for="pw">Lösenord</label>
+    <input class="field" id="pw" type="password" placeholder="Lösenord för entrépersonal" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="primary" id="go" type="submit">Öppna gästlistan</button>
+  </form>
+  <div class="note">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9a27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <span>Avbockningarna sparas bara i den här telefonen. Använd samma telefon och webbläsare hela kvällen, och inte ett privat fönster.</span>
+  </div>
+</main>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="toprow">
+      <h1>Gästlista</h1>
+      <button class="ghost" id="logout" type="button">Logga ut</button>
+    </div>
+    <div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="bar" role="progressbar" aria-label="Andel gäster på plats" aria-valuemin="0" id="bar"><i id="barfill"></i></div>
+    </div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a99f93" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label for="q" class="sr">Sök gäst eller bord</label>
+      <input class="field" id="q" type="search" placeholder="Sök namn eller bordsnummer" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip" type="button" data-f="alla" aria-pressed="true">Alla</button>
+      <button class="chip" type="button" data-f="kvar" aria-pressed="false">Ej på plats</button>
+      <button class="chip" type="button" data-f="har" aria-pressed="false">På plats</button>
+    </div>
+  </header>
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty" hidden>Ingen gäst matchar sökningen.</p>
+  <div class="foot">
+    <span id="saved">Sparas automatiskt i den här telefonen.</span>
+    <button class="danger" id="reset" type="button">Rensa alla avbockningar</button>
+  </div>
+</div>
+
+<script type="application/json" id="keyring">{"v": 1, "salt": "Vh77Uq3ecIGpOMBNq5b0BA==", "iv": "FOPAV2z/RZxmowWL", "ct": "xDL6EhWoXJQLUaoAGWcqRLkU0VSFAeC/fA=="}</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const KEYRING = JSON.parse($('keyring').textContent);
+  const SEEN = 'ca26-staff', CHECKS = 'ca26-checkin';
+  const b64dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* private mode */ } }
+  };
+
+  async function aesOpen(secret, box, norm) {
+    const pw = norm ? String(secret).trim().toLowerCase().normalize('NFC') : String(secret);
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64dec(box.salt), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64dec(box.iv) }, key, b64dec(box.ct));
+    return new TextDecoder().decode(pt);
+  }
+
+  /* The staff password unlocks the guests' code word; the guest list itself is read from the live site,
+     so this page always shows the same seating as considawards.site. */
+  async function loadGuests(code) {
+    const res = await fetch(new URL('../', location.href), { cache: 'no-store' });
+    if (!res.ok) throw new Error('fetch');
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const st = JSON.parse(doc.getElementById('state').textContent);
+    const list = JSON.parse(await aesOpen(code, st.vault, true));
+    return list.map(g => ({ n: String(g.n), t: Number(g.t) })).sort((a, b) => a.n.localeCompare(b.n, 'sv'));
+  }
+
+  let GUESTS = [], checks = {}, filter = 'alla';
+  try { checks = JSON.parse(store.get(CHECKS) || '{}') || {}; } catch (e) { checks = {}; }
+  const keyOf = g => g.n + '|' + g.t;
+  const stamp = () => { const d = new Date(); return d.getHours() + '.' + String(d.getMinutes()).padStart(2, '0'); };
+
+  function showErr(msg) { $('err').textContent = msg; $('err').hidden = !msg; $('pw').classList.toggle('bad', !!msg); }
+
+  async function enter(code, remember) {
+    GUESTS = await loadGuests(code);
+    if (remember) store.set(SEEN, code);
+    $('login').hidden = true; $('app').hidden = false;
+    render();
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('pw').value;
+    if (!pw) { showErr('Skriv lösenordet.'); return; }
+    if (!window.crypto || !crypto.subtle) { showErr('Webbläsaren saknar stöd för kryptering. Öppna sidan via https.'); return; }
+    $('go').disabled = true; $('go').textContent = 'Öppnar…'; showErr('');
+    let code = null;
+    try { code = await aesOpen(pw, KEYRING, false); } catch (err) { code = null; }
+    if (!code) { showErr('Fel lösenord. Försök igen.'); $('pw').select(); }
+    else {
+      try { await enter(code, true); $('pw').value = ''; }
+      catch (err) { showErr('Kunde inte hämta gästlistan. Kontrollera uppkopplingen och försök igen.'); }
+    }
+    $('go').disabled = false; $('go').textContent = 'Öppna gästlistan';
+  });
+
+  $('logout').addEventListener('click', () => {
+    store.del(SEEN); GUESTS = []; $('list').innerHTML = '';
+    $('app').hidden = true; $('login').hidden = false; $('pw').focus();
+  });
+
+  function save() { $('saved').textContent = store.set(CHECKS, JSON.stringify(checks)) ? 'Sparas automatiskt i den här telefonen.' : 'Kunde inte spara – privat fönster? Avbockningarna försvinner om sidan stängs.'; }
+
+  function renderCount() {
+    const total = GUESTS.length;
+    const here = GUESTS.reduce((n, g) => n + (checks[keyOf(g)] ? 1 : 0), 0);
+    $('count').innerHTML = '<b>' + here + '</b> ' + (here === 1 ? 'gäst' : 'gäster') + ' av ' + total + ' är på plats';
+    $('barfill').style.width = (total ? Math.round(here / total * 100) : 0) + '%';
+    $('bar').setAttribute('aria-valuemax', String(total)); $('bar').setAttribute('aria-valuenow', String(here));
+  }
+
+  function render() {
+    renderCount();
+    const q = $('q').value.trim().toLowerCase();
+    const isNum = /^\d+$/.test(q);
+    const list = $('list'); list.textContent = '';
+    let shown = 0;
+    const frag = document.createDocumentFragment();
+    GUESTS.forEach((g, i) => {
+      const k = keyOf(g), here = !!checks[k];
+      if (q && !(isNum ? String(g.t) === q : g.n.toLowerCase().includes(q))) return;
+      if (filter === 'kvar' && here) return;
+      if (filter === 'har' && !here) return;
+      shown++;
+      const li = document.createElement('li'); if (here) li.className = 'here';
+      const lab = document.createElement('label'); lab.className = 'row'; lab.htmlFor = 'g' + i;
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'g' + i; cb.checked = here;
+      cb.addEventListener('change', () => {
+        if (cb.checked) checks[k] = stamp(); else delete checks[k];
+        save();
+        li.classList.toggle('here', cb.checked);
+        when.textContent = cb.checked ? 'På plats ' + checks[k] : '';
+        when.hidden = !cb.checked;
+        renderCount();
+        // In a filtered view the row leaves the list after a short beat so the tap is still visible
+        if (filter !== 'alla') setTimeout(render, 450);
+      });
+      const who = document.createElement('span'); who.className = 'who';
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.n;
+      const when = document.createElement('span'); when.className = 'when';
+      when.textContent = here ? 'På plats ' + checks[k] : ''; when.hidden = !here;
+      who.append(nm, when);
+      const tb = document.createElement('span'); tb.className = 'tbl'; tb.textContent = 'Bord ' + g.t;
+      lab.append(cb, who, tb); li.append(lab); frag.append(li);
+    });
+    list.append(frag);
+    $('empty').hidden = shown > 0;
+  }
+
+  $('q').addEventListener('input', render);
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    filter = c.dataset.f;
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    render();
+  }));
+
+  let armed = null;
+  $('reset').addEventListener('click', () => {
+    if (!armed) {
+      $('reset').textContent = 'Tryck igen för att rensa allt';
+      armed = setTimeout(() => { armed = null; $('reset').textContent = 'Rensa alla avbockningar'; }, 4000);
+      return;
+    }
+    clearTimeout(armed); armed = null; $('reset').textContent = 'Rensa alla avbockningar';
+    checks = {}; save(); render();
+  });
+
+  // Coming back during the evening: open straight into the list
+  const remembered = store.get(SEEN);
+  if (remembered && window.crypto && crypto.subtle) {
+    enter(remembered, false).catch(() => { $('login').hidden = false; $('app').hidden = true; showErr('Kunde inte hämta gästlistan. Kontrollera uppkopplingen och logga in igen.'); });
+  }
+})();
+</script>
+</body>
+</html>
