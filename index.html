@@ -2830,7 +2830,7 @@ body.editing .chip.overfull .n { background: #f0a08c; }
 
     /* Time lock: the doors open on 4 December 2026 at 18:00 Stockholm time (17:00 UTC).
        Administrators (people who can edit the page) may enter early. */
-    const OPEN_AT = Date.UTC(2026, 11, 4, 17, 0, 0);
+    const OPEN_AT = Date.UTC(2026, 11, 4, 16, 0, 0); // doors opened early, 17.00 Stockholm
     let adminPass = false;
     try { adminPass = !!(STATE.adminHash && localStorage.getItem('ca26-admin') === STATE.adminHash.hash); } catch (e) { adminPass = false; }
     const isLocked = () => !adminPass && Date.now() < OPEN_AT;
